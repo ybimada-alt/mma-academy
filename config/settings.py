@@ -1,6 +1,7 @@
 """
 Django settings for MMA Academy project.
 Sécurité renforcée — variables d'environnement pour la production.
+Compatible local (SQLite / MariaDB) et Vercel (PostgreSQL + Cloudinary).
 """
 from pathlib import Path
 import os
@@ -16,17 +17,25 @@ SECRET_KEY = os.environ.get(
     'django-insecure-mma-academy-madagascar-2024-CHANGE-ME-IN-PRODUCTION'
 )
 
-# DEBUG=False en production (export DJANGO_DEBUG=0)
+# DEBUG=False en production (DJANGO_DEBUG=0)
 DEBUG = os.environ.get('DJANGO_DEBUG', '1') not in ('0', 'false', 'False')
 
 # Hôtes autorisés
 # En local (DEBUG) : tous les hôtes acceptés pour éviter l'erreur 400
-# En production : set DJANGO_ALLOWED_HOSTS=mondomaine.mg,www.mondomaine.mg
+# En production : DJANGO_ALLOWED_HOSTS=mondomaine.mg,www.mondomaine.mg
 if DEBUG:
     ALLOWED_HOSTS = ['*']
 else:
     _allowed = os.environ.get('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
     ALLOWED_HOSTS = [h.strip() for h in _allowed.split(',') if h.strip()]
+    # Vercel : toujours accepter les adresses *.vercel.app
+    if '.vercel.app' not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append('.vercel.app')
+
+# Origines de confiance pour les formulaires (CSRF) en HTTPS
+CSRF_TRUSTED_ORIGINS = ['https://*.vercel.app']
+_extra_origins = os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '')
+CSRF_TRUSTED_ORIGINS += [o.strip() for o in _extra_origins.split(',') if o.strip()]
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -50,6 +59,13 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',  # anti-clickjacking
 ]
 
+# WhiteNoise : sert les fichiers statiques (CSS, JS) sur Vercel
+try:
+    import whitenoise  # noqa: F401
+    MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
+except ImportError:
+    pass
+
 ROOT_URLCONF = 'config.urls'
 
 TEMPLATES = [
@@ -71,9 +87,22 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
-import os
-
-if os.environ.get('DB_ENGINE') == 'mariadb':
+# ---------------------------------------------------------------------------
+# Base de données
+#   1. DATABASE_URL défini  -> PostgreSQL en ligne (Vercel)
+#   2. DB_ENGINE=mariadb    -> MariaDB local
+#   3. sinon                -> SQLite local
+# ---------------------------------------------------------------------------
+if os.environ.get('DATABASE_URL'):
+    import dj_database_url
+    DATABASES = {
+        'default': dj_database_url.parse(
+            os.environ['DATABASE_URL'],
+            conn_max_age=0,   # serverless : pas de connexions persistantes
+            ssl_require=True,
+        )
+    }
+elif os.environ.get('DB_ENGINE') == 'mariadb':
     import pymysql
     pymysql.version_info = (2, 2, 1, 'final', 0)
     pymysql.install_as_MySQLdb()
@@ -95,6 +124,7 @@ else:
             'NAME': BASE_DIR / 'db.sqlite3',
         }
     }
+
 # Mots de passe admin / utilisateurs
 AUTH_PASSWORD_VALIDATORS = [
     {
@@ -108,12 +138,35 @@ TIME_ZONE = 'Indian/Antananarivo'
 USE_I18N = True
 USE_TZ = True
 
+# ---------------------------------------------------------------------------
+# Fichiers statiques et médias
+# ---------------------------------------------------------------------------
 STATIC_URL = '/static/'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
+}
+
+try:
+    import whitenoise  # noqa: F811
+    STORAGES['staticfiles'] = {
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage'
+    }
+except ImportError:
+    pass
+
+# Cloudinary : photos téléversées depuis l'admin (actif seulement si CLOUDINARY_URL existe)
+if os.environ.get('CLOUDINARY_URL'):
+    INSTALLED_APPS += ['cloudinary_storage', 'cloudinary']
+    STORAGES['default'] = {
+        'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage'
+    }
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
@@ -126,7 +179,6 @@ LOGOUT_REDIRECT_URL = '/'
 # ---------------------------------------------------------------------------
 X_FRAME_OPTIONS = 'DENY'
 SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_BROWSER_XSS_FILTER = True
 SECURE_REFERRER_POLICY = 'same-origin'
 
 # Sessions : cookie HttpOnly (JS ne peut pas lire le cookie de session)
