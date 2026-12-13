@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-title">
+      <h2>Inscription Membre</h2>
+      <p>Remplissez le formulaire pour rejoindre un de nos clubs. L'administration validera votre demande.</p>
+      <div class="line"></div>
+    </div>
+
+    <div class="form-card">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if form.errors %}
+        <div class="alert alert-error">
+          Veuillez corriger les erreurs ci-dessous.
+          {{ form.non_field_errors }}
+        </div>
+        {% endif %}
+
+        <h3 style="margin-bottom:1.2rem;font-size:1.1rem;color:var(--primary);">Informations personnelles</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{ form.first_name.label }}</label>
+            {{ form.first_name }}
+            {{ form.first_name.errors }}
+          </div>
+          <div class="form-group">
+            <label>{{ form.last_name.label }}</label>
+            {{ form.last_name }}
+            {{ form.last_name.errors }}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{ form.email.label }}</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+          </div>
+          <div class="form-group">
+            <label>{{ form.phone.label }}</label>
+            {{ form.phone }}
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{ form.date_of_birth.label }}</label>
+            {{ form.date_of_birth }}
+            {{ form.date_of_birth.errors }}
+          </div>
+          <div class="form-group">
+            <label>{{ form.gender.label }}</label>
+            {{ form.gender }}
+          </div>
+        </div>
+        <div class="form-group">
+          <label>{{ form.cin.label }}</label>
+          {{ form.cin }}
+          <small style="color:var(--text-muted);font-size:0.85rem;">
+            Obligatoire si 18 ans ou plus. Laisser vide si mineur.
+          </small>
+          {{ form.cin.errors }}
+        </div>
+        <div class="form-group">
+          <label>{{ form.address.label }}</label>
+          {{ form.address }}
+        </div>
+        <div class="form-group">
+          <label>{{ form.city.label }}</label>
+          {{ form.city }}
+        </div>
+
+        <h3 style="margin:1.8rem 0 1.2rem;font-size:1.1rem;color:var(--primary);">Choix du club</h3>
+        <div class="form-group">
+          <label>{{ form.club.label }}</label>
+          {{ form.club }}
+          {{ form.club.errors }}
+        </div>
+        <div class="form-group">
+          <label>{{ form.photo.label }}</label>
+          {{ form.photo }}
+        </div>
+
+        <h3 style="margin:1.8rem 0 1.2rem;font-size:1.1rem;color:var(--primary);">Contact d'urgence</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label>{{ form.emergency_contact.label }}</label>
+            {{ form.emergency_contact }}
+          </div>
+          <div class="form-group">
+            <label>{{ form.emergency_phone.label }}</label>
+            {{ form.emergency_phone }}
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:1rem;font-size:1.05rem;">
+          Envoyer ma demande d'inscription
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}À propos{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-title">
+      <h2>À propos de MMA Academy</h2>
+      <div class="line"></div>
+    </div>
+    <div class="history-content" style="max-width:850px;margin:0 auto;">
+      {% if about %}
+        <h3>{{ about.title }}</h3>
+        {{ about.content|linebreaks }}
+      {% else %}
+        <p><strong>MMA Academy</strong> est le centre d'excellence des arts martiaux mixtes à Madagascar. Nous regroupons trois disciplines majeures sous une même bannière :</p>
+        <p><strong>MMA (Mixed Martial Arts)</strong> — Le combat libre moderne, fusionnant striking et grappling.</p>
+        <p><strong>Yoseikan Budo Iarivo</strong> — L'art martial complet japonais, fondé sur le principe d'ondulation, présent à Madagascar depuis 1979.</p>
+        <p><strong>Nihon Budo</strong> — La voie martiale japonaise traditionnelle, cultivant le corps et l'esprit.</p>
+        <p>Notre mission : transmettre des valeurs de discipline, de respect et d'excellence à tous les pratiquants, du débutant au compétiteur.</p>
+      {% endif %}
+    </div>
+
+    <div class="clubs-grid" style="margin-top:3rem;">
+      {% for club in clubs %}
+      <div class="club-card">
+        <div class="club-card-img">
+          {% if club.logo %}
+          <img src="{{ club.logo.url }}" alt="{{ club.name }}">
+          {% else %}
+          <img src="/media/logos/{% if club.slug == 'mma' %}MMA M.jpeg{% elif club.slug == 'yoseikan' %}Yoseikan budo iarivo.jpeg{% else %}Nihon Budo.jpeg{% endif %}" alt="{{ club.name }}">
+          {% endif %}
+        </div>
+        <div class="club-card-body">
+          <h3>{{ club.name }}</h3>
+          <p>{{ club.short_description }}</p>
+          <a href="{% url 'club_detail' club.slug %}" class="btn btn-primary">Découvrir</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

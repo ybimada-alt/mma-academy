@@ -1,0 +1,271 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Accueil{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ===== Accueil : fond personnalisé + photos défilantes en fond de bannière ===== */
+.hero--custom { background-size: cover; background-position: center; }
+.hero--custom::before { display: none; }
+
+.hero--slider { background: var(--dark); }
+.hero--slider::before { display: none; }
+.hero-slides { position: absolute; inset: 0; overflow: hidden; z-index: 0; }
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transition: transform 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+  will-change: transform;
+}
+.hero-slide { overflow: hidden; background: #0f0f1a; }
+.hero-slide .hs-bg { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(26px) brightness(0.55); }
+.hero-slide .hs-fg { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.hero-slide.fit-contain .hs-fg { object-fit: contain; }
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+
+    linear-gradient(180deg, rgba(15,15,26,0.55) 0%, rgba(15,15,26,0.35) 45%, rgba(15,15,26,0.9) 100%),
+    radial-gradient(ellipse at center, rgba(15,15,26,0) 30%, rgba(15,15,26,0.55) 100%);
+  pointer-events: none;
+}
+.hero--slider .hero-content { z-index: 3; text-shadow: 0 2px 18px rgba(0,0,0,0.6); }
+
+.hero-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.25);
+  background: rgba(15,15,26,0.45);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.hero-arrow:hover { background: var(--primary); border-color: var(--primary); }
+.hero-prev { left: 1.5rem; }
+.hero-next { right: 1.5rem; }
+
+.hero-dots {
+  position: absolute;
+  left: 0; right: 0; bottom: 1.5rem;
+  z-index: 4;
+  display: flex;
+  justify-content: center;
+
+  gap: 10px;
+}
+.hero-dots button {
+  width: 10px; height: 10px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.4);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.hero-dots button.active { width: 30px; background: var(--primary); }
+
+@media (max-width: 768px) {
+  .hero-arrow { width: 40px; height: 40px; font-size: 1.5rem; }
+  .hero-prev { left: 0.6rem; }
+  .hero-next { right: 0.6rem; }
+}
+
+.hero--slider { min-height: 85vh; position: relative; overflow: hidden; }
+.hero-arrow { width: 56px; height: 56px; font-size: 2.2rem; background: rgba(196,30,58,0.85); border-color: rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; padding: 0 0 4px; }
+.hero-arrow:hover { background: var(--accent); }
+</style>
+{% if site_settings.logo %}
+<style>
+  .hero::before { background-image: url('{{ site_settings.logo.url }}'); }
+</style>
+{% endif %}
+{% if site_settings.page_background %}
+<style>
+  body { background-image: linear-gradient(rgba(15,15,26,0.85), rgba(15,15,26,0.85)), url('{{ site_settings.page_background.url }}'); background-size: cover; background-position: center; background-attachment: fixed; }
+</style>
+
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="hero{% if slides %} hero--slider{% elif site_settings.hero_background %} hero--custom{% endif %}"{% if not slides and site_settings.hero_background %} style="background-image: linear-gradient(rgba(15,15,26,0.55), rgba(15,15,26,0.8)), url('{{ site_settings.hero_background.url }}');"{% endif %} id="heroSlider">
+  {% if slides %}
+  <div class="hero-slides">
+    {% for slide in slides %}
+    <div class="hero-slide"><div class="hs-bg" style="background-image: url('{{ slide.image.url }}');"></div><img class="hs-fg" src="{{ slide.image.url }}" alt="{{ slide.title|default:'MMA Academy' }}"></div>
+    {% endfor %}
+  </div>
+  <div class="hero-overlay"></div>
+  {% if slides|length > 1 %}
+  <button type="button" class="hero-arrow hero-prev" aria-label="Photo précédente">&#8249;</button>
+  <button type="button" class="hero-arrow hero-next" aria-label="Photo suivante">&#8250;</button>
+  <div class="hero-dots"></div>
+  {% endif %}
+  {% endif %}
+  <div class="hero-content">
+    <h1>MMA ACADEMY</h1>
+    <p class="tagline">Mixte Martial Art Madagascar</p>
+    <div class="hero-btns">
+      <a href="{% url 'register' %}" class="btn btn-primary">Rejoindre un club</a>
+      <a href="#disciplines" class="btn btn-outline">Découvrir nos disciplines</a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="disciplines">
+  <div class="container">
+    <div class="section-title">
+      <h2>Nos Disciplines</h2>
+
+      <p>Trois voies martiales unies sous le même esprit d'excellence</p>
+      <div class="line"></div>
+    </div>
+    <div class="clubs-grid">
+      {% for club in clubs %}
+      <div class="club-card">
+        <div class="club-card-img">
+          {% if club.logo %}
+          <img src="{{ club.logo.url }}" alt="{{ club.name }}">
+          {% else %}
+          <img src="/media/logos/{% if club.slug == 'mma' %}MMA M.jpeg{% elif club.slug == 'yoseikan' %}Yoseikan budo iarivo.jpeg{% elif club.slug == 'nihon' %}Nihon Budo.jpeg{% else %}MMA.jpeg{% endif %}" alt="{{ club.name }}">
+          {% endif %}
+        </div>
+        <div class="club-card-body">
+          <h3>{{ club.name }}</h3>
+          <p>{{ club.short_description|default:"Découvrez cette discipline martiale exceptionnelle." }}</p>
+          <a href="{% url 'club_detail' club.slug %}" class="btn btn-primary">En savoir plus →</a>
+        </div>
+      </div>
+      {% empty %}
+      <p style="text-align:center;color:var(--text-muted);">Les disciplines seront bientôt disponibles.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% if about %}
+<section class="section" style="background:var(--secondary);">
+  <div class="container">
+    <div class="section-title">
+      <h2>{{ about.title }}</h2>
+      <div class="line"></div>
+
+    </div>
+    <div class="history-content" style="max-width:800px;margin:0 auto;">
+      {{ about.content|linebreaks }}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container" style="text-align:center;">
+    <div class="section-title">
+      <h2>Prêt à commencer ?</h2>
+      <p>Rejoignez MMA Academy et commencez votre parcours martial dès aujourd'hui</p>
+      <div class="line"></div>
+    </div>
+    <a href="{% url 'register' %}" class="btn btn-primary" style="font-size:1.1rem;padding:1rem 2.5rem;">S'inscrire maintenant</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if slides|length > 1 %}
+<script>
+(function () {
+  var hero = document.getElementById('heroSlider');
+  if (!hero) return;
+  var wrap = hero.querySelector('.hero-slides');
+  var originals = Array.prototype.slice.call(wrap.children);
+  var total = originals.length;
+  if (total < 1) return;
+  // Avec 2 photos seulement, on duplique pour un défilement continu
+  if (total === 2) {
+
+    originals.forEach(function (el) { wrap.appendChild(el.cloneNode(true)); });
+  }
+  var slides = Array.prototype.slice.call(wrap.children);
+  var n = slides.length, cur = 0, timer = null, DELAY = 5000;
+  var dotsBox = hero.querySelector('.hero-dots');
+  var dots = [];
+  for (var d = 0; d < total; d++) {
+    (function (k) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Photo ' + (k + 1));
+      b.addEventListener('click', function () { go(k); restart(); });
+      dotsBox.appendChild(b); dots.push(b);
+    })(d);
+  }
+  function rel(i) {
+    var r = ((i - cur) % n + n) % n;
+    if (r > n / 2) r -= n;
+    return r;
+  }
+  function render(jump) {
+    slides.forEach(function (el, i) {
+      var r = rel(i);
+      el.style.transform = 'translateX(' + (r * 100) + '%)';
+      el.classList.toggle('is-active', r === 0);
+    });
+    dots.forEach(function (b, k) { b.classList.toggle('active', k === cur % total); });
+  }
+  function go(k) { cur = ((k % n) + n) % n; render(); }
+  function next() { go(cur + 1); }
+  function prev() { go(cur - 1); }
+  function start() { timer = setInterval(next, DELAY); }
+
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function restart() { stop(); start(); }
+
+  hero.querySelector('.hero-next').addEventListener('click', function () { next(); restart(); });
+  hero.querySelector('.hero-prev').addEventListener('click', function () { prev(); restart(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { next(); restart(); }
+    if (e.key === 'ArrowLeft') { prev(); restart(); }
+  });
+  // Balayage au doigt (mobile)
+  var x0 = null;
+  hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; stop(); }, { passive: true });
+  hero.addEventListener('touchend', function (e) {
+    if (x0 !== null) {
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); }
+    }
+    x0 = null; start();
+  });
+  render();
+  start();
+})();
+</script>
+{% endif %}
+{% if slides %}
+<script>
+(function () {
+  function fit(img) {
+    if (img.naturalWidth && img.naturalWidth / img.naturalHeight < 1.4) {
+      img.parentNode.classList.add('fit-contain');
+    }
+  }
+
+  document.querySelectorAll('.hero-slide .hs-fg').forEach(function (img) {
+    if (img.complete) { fit(img); } else { img.addEventListener('load', function () { fit(img); }); }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

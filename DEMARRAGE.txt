@@ -1,0 +1,47 @@
+========================================
+  MMA ACADEMY — DEMARRAGE SANS ERREUR
+========================================
+
+1) Prérequis
+   - Python 3.10, 3.11 ou 3.12 installé
+   - (optionnel) Git
+
+2) Décompresser le ZIP dans un dossier, exemple :
+   C:\Users\PC\MMA\mma_academy
+
+3) Ouvrir Invite de commandes (cmd) et taper UNE commande à la fois :
+
+   cd C:\Users\PC\MMA\mma_academy
+
+   python -m venv venv
+
+   venv\Scripts\activate
+
+   python -m pip install --upgrade pip
+
+   pip install -r requirements.txt
+
+   python manage.py migrate
+
+   python manage.py setup_data
+
+   python manage.py createsuperuser
+
+   python manage.py runserver
+
+4) Navigateur :
+   Site  : http://127.0.0.1:8000/
+   Admin : http://127.0.0.1:8000/admin/
+
+5) Si erreur "no such column / no such table" :
+   python manage.py migrate
+   python manage.py setup_data
+
+6) Si erreur Bad Request (400) :
+   Vérifier que DEBUG=True (par défaut) et URL = http://127.0.0.1:8000/
+
+7) Si Django non trouvé :
+   venv\Scripts\activate
+   pip install -r requirements.txt
+
+NE PAS coller plusieurs commandes sur la même ligne.

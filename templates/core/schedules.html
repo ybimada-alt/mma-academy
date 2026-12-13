@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Horaires & Lieux{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-title">
+      <h2>Horaires d'entraînement</h2>
+      <p>Retrouvez les créneaux de chaque discipline et les lieux de pratique</p>
+      <div class="line"></div>
+    </div>
+
+    {% if ordered_days %}
+    <div class="history-content" style="margin-bottom:3rem;">
+      {% for day, items in ordered_days %}
+      <h3 style="color:var(--primary);margin-top:1.8rem;margin-bottom:0.8rem;border-bottom:1px solid var(--border);padding-bottom:0.4rem;">
+        {{ day }}
+      </h3>
+      <div style="display:grid;gap:0.8rem;">
+        {% for s in items %}
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:center;background:rgba(0,0,0,0.25);padding:1rem 1.2rem;border-radius:10px;border:1px solid var(--border);">
+          <div style="min-width:110px;font-weight:700;color:#fff;">
+            {{ s.start_time|time:"H:i" }} – {{ s.end_time|time:"H:i" }}
+          </div>
+          <div style="flex:1;min-width:160px;">
+            <strong>{{ s.club.name }}</strong>
+            {% if s.level != 'all' %}
+            <span style="font-size:0.8rem;background:rgba(196,30,58,0.2);color:var(--accent);padding:2px 8px;border-radius:20px;margin-left:6px;">{{ s.get_level_display }}</span>
+            {% endif %}
+          </div>
+          <div style="color:var(--text-muted);min-width:140px;">
+            📍 {{ s.location.name }}
+          </div>
+          {% if s.coach_name %}
+          <div style="color:var(--text-muted);font-size:0.9rem;">
+            👤 {{ s.coach_name }}
+          </div>
+          {% endif %}
+          {% if s.notes %}
+          <div style="width:100%;font-size:0.85rem;color:var(--text-muted);">{{ s.notes }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="text-align:center;color:var(--text-muted);margin-bottom:3rem;">
+      Les horaires seront bientôt publiés. Contactez-nous pour plus d'informations.
+    </p>
+    {% endif %}
+
+    <div class="section-title">
+      <h2>Lieux d'entraînement</h2>
+      <div class="line"></div>
+    </div>
+
+    {% if locations %}
+    <div class="clubs-grid">
+      {% for loc in locations %}
+      <div class="club-card">
+        <div class="club-card-body">
+          <h3>{{ loc.name }}</h3>
+          <p style="margin-bottom:0.6rem;">📍 {{ loc.address }}{% if loc.city %}, {{ loc.city }}{% endif %}</p>
+          {% if loc.description %}
+          <p style="font-size:0.9rem;">{{ loc.description }}</p>
+          {% endif %}
+          {% if loc.phone %}
+          <p style="font-size:0.9rem;margin-top:0.5rem;">📞 {{ loc.phone }}</p>
+          {% endif %}
+          {% if loc.map_link %}
+          <a href="{{ loc.map_link }}" target="_blank" rel="noopener" class="btn btn-outline" style="margin-top:1rem;width:100%;justify-content:center;">Voir sur la carte →</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p style="text-align:center;color:var(--text-muted);">Les lieux seront bientôt indiqués.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

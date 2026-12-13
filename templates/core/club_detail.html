@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ club.name }}{% endblock %}
+
+{% block content %}
+<section class="club-hero" style="background-image: url('{% if club.background_image %}{{ club.background_image.url }}{% elif club.logo %}{{ club.logo.url }}{% else %}/media/logos/{% if club.slug == 'mma' %}MMA M.jpeg{% elif club.slug == 'yoseikan' %}Yoseikan budo iarivo.jpeg{% elif club.slug == 'nihon' %}Nihon Budo.jpeg{% else %}MMA.jpeg{% endif %}{% endif %}');">
+  <div class="container club-hero-inner">
+    <img class="club-hero-logo" src="{% if club.logo %}{{ club.logo.url }}{% else %}/media/logos/{% if club.slug == 'mma' %}MMA M.jpeg{% elif club.slug == 'yoseikan' %}Yoseikan budo iarivo.jpeg{% elif club.slug == 'nihon' %}Nihon Budo.jpeg{% else %}MMA.jpeg{% endif %}{% endif %}" alt="{{ club.name }}">
+    <div>
+      <h1>{{ club.name }}{% if club.women_only %} <span class="women-badge">♀ Femmes</span>{% endif %}</h1>
+      <p style="color:var(--text-muted);font-size:1.1rem;">{{ club.short_description }}</p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-title">
+      <h2>Histoire & Origines</h2>
+      <div class="line"></div>
+    </div>
+    <div class="history-content">
+      {% if club.history %}
+        {{ club.history|linebreaks }}
+      {% elif section %}
+        <h3>{{ section.title }}</h3>
+        {{ section.content|linebreaks }}
+      {% else %}
+        <p>L'histoire de {{ club.name }} sera bientôt disponible.</p>
+      {% endif %}
+    </div>
+    <div style="text-align:center;margin-top:3rem;">
+      <a href="{% url 'register' %}" class="btn btn-primary">S'inscrire à {{ club.name }}</a>
+    </div>
+  </div>
+</section>
+
+{% if gallery %}
+<section class="section" style="background:var(--secondary);">
+  <div class="container">
+    <div class="section-title">
+      <h2>Photos & vidéos d'entraînement</h2>
+      <p>Galerie de la discipline — légendes et biographies</p>
+      <div class="line"></div>
+    </div>
+    <div class="media-grid">
+      {% for item in gallery %}
+      <article class="media-card">
+        {% if item.media_type == 'video' %}
+          <div class="media-video">
+            {% if item.youtube_id %}
+            <iframe src="https://www.youtube.com/embed/{{ item.youtube_id }}"
+                    title="{{ item.title|default:club.name }}"
+                    frameborder="0" allowfullscreen
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+            {% elif item.video_file %}
+            <video controls poster="{% if item.image %}{{ item.image.url }}{% endif %}">
+              <source src="{{ item.video_file.url }}" type="video/mp4">
+            </video>
+            {% elif item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.title }}">
+            {% else %}
+            <div class="media-placeholder">▶ Vidéo</div>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="media-photo">
+            {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.title|default:club.name }}">
+            {% else %}
+            <div class="media-placeholder">Photo</div>
+            {% endif %}
+          </div>
+        {% endif %}
+        <div class="media-body">
+          {% if item.title %}<h3>{{ item.title }}</h3>{% endif %}
+          {% if item.caption %}<p class="media-caption">{{ item.caption }}</p>{% endif %}
+          {% if item.bio %}<p class="media-bio">{{ item.bio|linebreaksbr }}</p>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

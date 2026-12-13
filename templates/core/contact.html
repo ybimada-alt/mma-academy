@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-title">
+      <h2>Contactez-nous</h2>
+      <p>Une question ? Un renseignement ? Écrivez-nous !</p>
+      <div class="line"></div>
+    </div>
+
+    <div class="contact-grid">
+      <div class="contact-info-card">
+        <h3>{% if contact_info %}{{ contact_info.title }}{% else %}Nos coordonnées{% endif %}</h3>
+        {% if contact_info %}
+          {% if contact_info.phone %}
+          <div class="contact-item">
+            <div class="icon">📞</div>
+            <div>
+              <strong>Téléphone</strong><br>
+              <span style="color:var(--text-muted);">{{ contact_info.phone }}</span>
+            </div>
+          </div>
+          {% endif %}
+          {% if contact_info.email %}
+          <div class="contact-item">
+            <div class="icon">✉️</div>
+            <div>
+              <strong>Email</strong><br>
+              <span style="color:var(--text-muted);">{{ contact_info.email }}</span>
+            </div>
+          </div>
+          {% endif %}
+          {% if contact_info.address %}
+          <div class="contact-item">
+            <div class="icon">📍</div>
+            <div>
+              <strong>Adresse</strong><br>
+              <span style="color:var(--text-muted);">{{ contact_info.address|linebreaksbr }}</span>
+            </div>
+          </div>
+          {% endif %}
+          {% if contact_info.hours %}
+          <div class="contact-item">
+            <div class="icon">🕐</div>
+            <div>
+              <strong>Horaires</strong><br>
+              <span style="color:var(--text-muted);">{{ contact_info.hours|linebreaksbr }}</span>
+            </div>
+          </div>
+          {% endif %}
+          {% if contact_info.extra_info %}
+          <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);color:var(--text-muted);">
+            {{ contact_info.extra_info|linebreaks }}
+          </div>
+          {% endif %}
+        {% else %}
+          <p style="color:var(--text-muted);">Les informations de contact seront bientôt disponibles. Utilisez le formulaire pour nous écrire.</p>
+        {% endif %}
+      </div>
+
+      <div class="form-card">
+        <h3 style="margin-bottom:1.5rem;">Envoyer un message</h3>
+        <form method="post">
+          {% csrf_token %}
+          <div class="form-group">
+            <label>{{ form.name.label }}</label>
+            {{ form.name }}
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>{{ form.email.label }}</label>
+              {{ form.email }}
+            </div>
+            <div class="form-group">
+              <label>{{ form.phone.label }}</label>
+              {{ form.phone }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label>{{ form.subject.label }}</label>
+            {{ form.subject }}
+          </div>
+          <div class="form-group">
+            <label>{{ form.message.label }}</label>
+            {{ form.message }}
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Envoyer le message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+
+{% block title %}Inscription envoyée{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="success-box">
+    <div class="icon">✓</div>
+    <h2>Demande envoyée !</h2>
+    <p>Votre demande d'inscription a bien été reçue. L'équipe administrative de MMA Academy l'examinera et vous contactera par email ou téléphone pour confirmer votre adhésion.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">Retour à l'accueil</a>
+  </div>
+</section>
+{% endblock %}

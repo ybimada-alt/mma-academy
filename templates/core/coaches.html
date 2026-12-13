@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Coachs{% endblock %}
+{% block content %}
+<section class="section coaches-section">
+  <div class="container">
+    <div class="section-title">
+      <h2>Nos Coachs</h2>
+      <p>L’équipe pédagogique de MMA Academy — instructeurs certifiés</p>
+      <div class="line"></div>
+    </div>
+
+    {% if coaches %}
+    <div class="coaches-grid">
+      {% for c in coaches %}
+      <article class="coach-card-pro">
+        <div class="coach-card-top">
+          <div class="coach-avatar-wrap">
+            {% if c.photo %}
+            <img src="{{ c.photo.url }}" alt="{{ c.full_name }}" class="coach-avatar">
+            {% else %}
+            <div class="coach-avatar coach-avatar-empty">👤</div>
+            {% endif %}
+          </div>
+        </div>
+        <div class="coach-card-body">
+          <h3 class="coach-name">{{ c.full_name }}</h3>
+          {% with discs=c.clubs.all %}
+          {% if discs %}
+          <div class="coach-tags">
+            {% for d in discs %}
+            <span class="coach-tag">{{ d.name }}</span>
+            {% endfor %}
+          </div>
+          {% elif c.club %}
+          <div class="coach-tags"><span class="coach-tag">{{ c.club.name }}</span></div>
+          {% endif %}
+          {% endwith %}
+          {% if c.specialty or c.grade %}
+          <p class="coach-meta">
+            {% if c.specialty %}<strong>{{ c.specialty }}</strong>{% endif %}
+            {% if c.specialty and c.grade %} · {% endif %}
+            {% if c.grade %}{{ c.grade }}{% endif %}
+          </p>
+          {% endif %}
+          {% if c.years_experience %}
+          <p class="coach-exp">{{ c.years_experience }} ans d’expérience</p>
+          {% endif %}
+          {% if c.bio %}
+          <p class="coach-bio">{{ c.bio|truncatewords:28 }}</p>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="coaches-empty">Les coachs seront bientôt présentés. L’admin peut les ajouter dans <strong>Coachs</strong>.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

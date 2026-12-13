@@ -1,0 +1,106 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | MMA Academy Admin{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+  <a href="{% url 'admin:index' %}">
+    <span style="color:#c41e3a;font-weight:900;">●</span> MMA Academy
+    <span style="font-weight:500;opacity:0.85;font-size:0.85em;">— Administration</span>
+  </a>
+</h1>
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin_mma.css' %}">
+<style>
+  /* Password eye toggles */
+  .mma-pwd-wrap {
+    position: relative !important;
+    display: block !important;
+    width: 100%;
+    max-width: 280px;
+  }
+  .login-card .mma-pwd-wrap,
+  .pwd-card .mma-pwd-wrap { max-width: 100%; }
+  .mma-pwd-wrap input[type="password"],
+  .mma-pwd-wrap input[type="text"] {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-right: 44px !important;
+    box-sizing: border-box !important;
+  }
+  .mma-pwd-eye {
+    position: absolute !important;
+    right: 8px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 32px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    cursor: pointer !important;
+    padding: 0 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #667085 !important;
+    border-radius: 6px !important;
+    z-index: 10 !important;
+    box-shadow: none !important;
+  }
+  .mma-pwd-eye:hover {
+    color: #c41e3a !important;
+    background: rgba(0,0,0,0.05) !important;
+  }
+  .mma-pwd-eye svg {
+    width: 18px; height: 18px;
+    fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    pointer-events: none;
+  }
+</style>
+{% endblock %}
+
+{% block footer %}
+{{ block.super }}
+<div id="footer">© MMA Academy Madagascar — Espace sécurisé administrateur</div>
+<script>
+(function () {
+  var EYE = '<svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+  function enhance(input) {
+    if (!input || input.dataset.mmaEye === '1') return;
+    if (input.closest('.mma-pwd-wrap')) return;
+    if (input.parentElement && input.parentElement.querySelector('.mma-pwd-eye, .pwd-eye')) return;
+    input.dataset.mmaEye = '1';
+    var wrap = document.createElement('div');
+    wrap.className = 'mma-pwd-wrap';
+    input.parentNode.insertBefore(wrap, input);
+    wrap.appendChild(input);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mma-pwd-eye';
+    btn.title = 'Afficher / masquer';
+    btn.innerHTML = EYE;
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (input.type === 'password') { input.type = 'text'; btn.innerHTML = EYE_OFF; }
+      else { input.type = 'password'; btn.innerHTML = EYE; }
+    });
+    wrap.appendChild(btn);
+  }
+  function run() {
+    document.querySelectorAll('.pwd-eye').forEach(function (el) { el.remove(); });
+    document.querySelectorAll('input[type="password"]').forEach(enhance);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run);
+  else run();
+})();
+</script>
+{% endblock %}
